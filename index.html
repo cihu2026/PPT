@@ -153,6 +153,116 @@ data.forEach(item => {
 
   grid.appendChild(card);
 });
+const editPanel = document.createElement('div');
+editPanel.id = 'editPanel';
+editPanel.style.cssText = `
+  display:none;
+  position:fixed;
+  right:40px;
+  top:40px;
+  width:360px;
+  background:#e7e3d6;
+  border:2px solid #0d4ec8;
+  box-shadow:0 0 0 2px #2f86ff inset;
+  z-index:9999;
+`;
+
+editPanel.innerHTML = `
+<div style="background:linear-gradient(#1874ff,#0048d7);color:#fff;padding:6px 10px;font-weight:bold;position:relative;">
+  <span id="panelTitle">第一梯次</span>
+  <button onclick="closePanel()" style="position:absolute;right:6px;top:4px;width:24px;height:24px;background:#d96d38;color:#fff;border:1px solid #fff;cursor:pointer;">×</button>
+</div>
+<div style="padding:14px;font-size:14px;line-height:2.3;">
+  <div>梯次標題：<input id="editName" style="width:230px;height:28px;margin-left:8px;"></div>
+  <div>梯次時間：
+    <input id="startH" style="width:44px;height:28px;text-align:center;"> :
+    <input id="startM" style="width:44px;height:28px;text-align:center;"> -
+    <input id="endH" style="width:44px;height:28px;text-align:center;"> :
+    <input id="endM" style="width:44px;height:28px;text-align:center;">
+  </div>
+  <div>號碼： <span id="editNo" style="font-size:20px;font-weight:bold;margin-left:18px;">0001</span></div>
+  <div>可報名人數：
+    <button onclick="changeCount(-1)" style="width:28px;">－</button>
+    <input id="editCount" value="50" style="width:60px;height:28px;text-align:center;">
+    <button onclick="changeCount(1)" style="width:28px;">＋</button>
+  </div>
+  <div>已報名人數：
+    <button onclick="changeUsed(-1)" style="width:28px;">－</button>
+    <input id="editUsed" value="0" style="width:60px;height:28px;text-align:center;">
+    <button onclick="changeUsed(1)" style="width:28px;">＋</button>
+  </div>
+  <div>可遞補人數：<span id="remainText" style="font-size:20px;font-weight:bold;color:#b40000;">50</span></div>
+  <div style="text-align:center;margin-top:18px;">
+    <button onclick="closePanel()" style="width:80px;height:34px;">取消</button>
+    <button onclick="savePanel()" style="width:80px;height:34px;margin-left:10px;">確定</button>
+  </div>
+</div>`;
+document.body.appendChild(editPanel);
+
+let currentCard = null;
+
+function updateRemain(){
+  const total = parseInt(document.getElementById('editCount').value)||0;
+  const used = parseInt(document.getElementById('editUsed').value)||0;
+  document.getElementById('remainText').innerText = Math.max(0,total-used);
+}
+
+window.changeCount = function(v){
+  const el=document.getElementById('editCount');
+  el.value=Math.max(0,(parseInt(el.value)||0)+v);
+  updateRemain();
+}
+
+window.changeUsed = function(v){
+  const el=document.getElementById('editUsed');
+  const total=parseInt(document.getElementById('editCount').value)||0;
+  el.value=Math.max(0,Math.min(total,(parseInt(el.value)||0)+v));
+  updateRemain();
+}
+
+window.closePanel = function(){
+  editPanel.style.display='none';
+}
+
+window.savePanel = function(){
+  if(!currentCard) return;
+
+  currentCard.querySelector('.batch-name').innerText = document.getElementById('editName').value;
+  currentCard.querySelector('.batch-time').innerText =
+    `${startH.value}:${startM.value}-${endH.value}:${endM.value}`;
+
+  const spans=currentCard.querySelectorAll('.info span');
+  spans[0].innerText=document.getElementById('editCount').value;
+  spans[1].innerText=document.getElementById('editUsed').value;
+  spans[2].innerText=document.getElementById('remainText').innerText;
+
+  closePanel();
+}
+
+document.querySelectorAll('.card').forEach(card=>{
+  card.onclick=()=>{
+    currentCard=card;
+    document.getElementById('panelTitle').innerText=card.querySelector('.batch-name').innerText;
+    document.getElementById('editName').value=card.querySelector('.batch-name').innerText;
+
+    const time=card.querySelector('.batch-time').innerText.split('-');
+    const s=time[0].split(':');
+    const e=time[1].split(':');
+    startH.value=s[0];
+    startM.value=s[1];
+    endH.value=e[0];
+    endM.value=e[1];
+
+    document.getElementById('editNo').innerText=String(card.querySelector('.no').innerText).padStart(4,'0');
+
+    const spans=card.querySelectorAll('.info span');
+    document.getElementById('editCount').value=spans[0].innerText;
+    document.getElementById('editUsed').value=spans[1].innerText;
+    updateRemain();
+
+    editPanel.style.display='block';
+  }
+});
 </script>
 </body>
 </html>
