@@ -7,13 +7,12 @@
     <style>
         :root {
             --primary: #3b82f6;
-            --primary-dark: #1d4ed8;
             --danger: #ef4444;
             --success: #10b981;
             --bg: #f1f5f9;
             --card-bg: rgba(255, 255, 255, 0.9);
             --text: #0f172a;
-            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
         }
 
         body {
@@ -88,7 +87,7 @@
 <body>
 
 <div class="header-bar">
-    <div class="logo">Simple Reserve</div>
+    <div class="logo">📅 後慈湖管理系統</div>
     <div class="toolbar">
         顯示梯次 <input type="number" id="batchCount" value="16" min="1" max="16" oninput="render()" style="width:45px; border:none; font-weight:bold; text-align:center;">
     </div>
@@ -133,15 +132,30 @@ let items = [];
 let activeId = null;
 
 function init() {
+    const today = new Date().toLocaleDateString('zh-TW');
+    const savedDate = localStorage.getItem('huchihu_last_date');
     const savedTimes = JSON.parse(localStorage.getItem('huchihu_saved_times') || '{}');
-    items = defaultData.map(d => ({
-        ...d,
-        time: savedTimes[d.id] || d.time,
-        total: 50,
-        used: 0,
-        leader: '',
-        phone: ''
-    }));
+    let savedData = JSON.parse(localStorage.getItem('huchihu_daily_data') || '[]');
+
+    // 如果日期變了（新的一天），清空數據
+    if (savedDate !== today) {
+        savedData = [];
+        localStorage.setItem('huchihu_last_date', today);
+        localStorage.removeItem('huchihu_daily_data'); // 清除舊的人數紀錄
+    }
+
+    items = defaultData.map(d => {
+        const dayRecord = savedData.find(s => s.id === d.id) || {};
+        return {
+            ...d,
+            time: savedTimes[d.id] || d.time, // 時間永遠保留
+            total: dayRecord.total || 50,    // 人數若同天則保留
+            used: dayRecord.used || 0,
+            leader: dayRecord.leader || '',
+            phone: dayRecord.phone || ''
+        };
+    });
+
     render();
 
     window.addEventListener('keydown', e => {
@@ -199,15 +213,20 @@ function saveAndPrint() {
     const idx = items.findIndex(i => i.id === activeId);
     const newTime = document.getElementById('editTime').value;
     
+    // 更新數據
     items[idx].time = newTime;
     items[idx].total = parseInt(document.getElementById('editTotal').value) || 50;
     items[idx].used = parseInt(document.getElementById('editUsed').value) || 0;
     items[idx].leader = document.getElementById('editLeader').value;
     items[idx].phone = document.getElementById('editPhone').value;
 
+    // 1. 存檔「梯次時間」（永久）
     const savedTimes = JSON.parse(localStorage.getItem('huchihu_saved_times') || '{}');
     savedTimes[activeId] = newTime;
     localStorage.setItem('huchihu_saved_times', JSON.stringify(savedTimes));
+
+    // 2. 存檔「當天人數數據」（當天）
+    localStorage.setItem('huchihu_daily_data', JSON.stringify(items));
 
     if(items[idx].used > 0) {
         doPrint(items[idx].leader, items[idx].phone, items[idx].used, items[idx].time);
@@ -241,12 +260,10 @@ function doPrint(name, phone, used, time) {
                 <tr><td class="l">電話</td><td>${phone || ''}</td></tr>
                 <tr><td class="l">人數</td><td>共 ${used} 人</td></tr>
             </table>
-            
             <div class="footer-text">
-                1. 符合優惠者請一人代表收集證件 (身分證、志工卡、身障手冊等)<br>
+                1. 符合優惠者請"一人"代表收集證件 (身分證、志工卡、身障手冊等)<br>
                 2. 導覽服務站：03-38895554
             </div>
-
             <script>
                 window.onload = function() { window.print(); setTimeout(() => window.close(), 500); }
             <\/script>
