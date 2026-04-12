@@ -314,4 +314,104 @@ function openEdit(card) {
     document.getElementById('endM').value = end[1];
 
     const spans = card.querySelectorAll('.info-row span');
-    document
+    document.getElementById('editCount').value = spans[0].innerText;
+    document.getElementById('editUsed').value = spans[1].innerText;
+    updateRemainText();
+
+    const leaderStr = card.querySelector('.leader-detail').innerText;
+    if (leaderStr) {
+        const parts = leaderStr.replace('👨‍✈️ ', '').split(' | 📞 ');
+        document.getElementById('leaderName').value = parts[0] || '';
+        document.getElementById('leaderPhone').value = parts[1] || '';
+    } else {
+        document.getElementById('leaderName').value = '';
+        document.getElementById('leaderPhone').value = '';
+    }
+}
+
+function updateRemainText() {
+    const total = parseInt(document.getElementById('editCount').value) || 0;
+    const used = parseInt(document.getElementById('editUsed').value) || 0;
+    document.getElementById('remainText').innerText = Math.max(0, total - used);
+}
+
+function closePanel() {
+    document.getElementById('editPanel').classList.add('hidden');
+    document.getElementById('editOverlay').style.display = 'none';
+}
+
+// 核心功能：儲存並觸發列印
+function saveAndPrint() {
+    if (!currentCard) return;
+
+    // 1. 執行儲存
+    currentCard.querySelector('.batch-name').innerText = document.getElementById('editName').value;
+    const timeText = `⏳ ${document.getElementById('startH').value}:${document.getElementById('startM').value}-${document.getElementById('endH').value}:${document.getElementById('endM').value}`;
+    currentCard.querySelector('.batch-time').innerText = timeText;
+
+    const total = document.getElementById('editCount').value;
+    const used = document.getElementById('editUsed').value;
+    const remain = document.getElementById('remainText').innerText;
+    
+    const spans = currentCard.querySelectorAll('.info-row span');
+    spans[0].innerText = total;
+    spans[1].innerText = used;
+    spans[2].innerText = remain;
+
+    const lName = document.getElementById('leaderName').value;
+    const lPhone = document.getElementById('leaderPhone').value;
+    currentCard.querySelector('.leader-detail').innerHTML = lName ? `👨‍✈️ ${lName} | 📞 ${lPhone}` : '';
+
+    const tag = currentCard.querySelector('.status-tag');
+    if (parseInt(remain) <= 0) {
+        tag.innerText = '🔴 已額滿';
+        tag.style.background = 'var(--danger)';
+    } else {
+        tag.innerText = '🟢 有空位';
+        tag.style.background = 'var(--success)';
+    }
+
+    // 2. 執行列印
+    printTicket();
+
+    // 3. 關閉面板
+    closePanel();
+}
+
+function printTicket() {
+    const name = document.getElementById('leaderName').value || '________';
+    const phone = document.getElementById('leaderPhone').value || '________';
+    const used = document.getElementById('editUsed').value || '0';
+    const time = `${document.getElementById('startH').value}:${document.getElementById('startM').value}-${document.getElementById('endH').value}:${document.getElementById('endM').value}`;
+    
+    const printWin = window.open('', '', 'width=500,height=700');
+    printWin.document.write(`
+        <html>
+        <head>
+            <style>
+                body { font-family: sans-serif; width: 80mm; padding: 20px; text-align: center; }
+                .t { border-bottom: 3px solid #000; padding-bottom: 15px; margin-bottom: 15px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                td { border: 2px solid #000; padding: 12px; font-size: 18px; text-align: left; }
+                .label { background: #eee; font-weight: bold; width: 40%; }
+            </style>
+        </head>
+        <body onload="window.print(); window.close();">
+            <div class="t"><h1>後慈湖預約單</h1></div>
+            <table>
+                <tr><td class="label">⏰ 時間</td><td>${time}</td></tr>
+                <tr><td class="label">👨‍✈️ 姓名</td><td>${name}</td></tr>
+                <tr><td class="label">📞 電話</td><td>${phone}</td></tr>
+                <tr><td class="label">👥 人數</td><td>${used} 人</td></tr>
+            </table>
+            <p style="font-size:16px; margin-top:30px; font-weight:bold;">請於梯次前 15 分鐘至櫃檯報到</p>
+        </body>
+        </html>
+    `);
+    printWin.document.close();
+}
+
+init();
+</script>
+</body>
+</html>
