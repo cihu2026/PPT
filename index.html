@@ -1,204 +1,238 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SimpleReserve 現代化後台管理</title>
-<style>
-    :root {
-        --primary: #2563eb;
-        --danger: #ef4444;
-        --success: #22c55e;
-        --bg: #f8fafc;
-        --card-bg: #ffffff;
-        --text: #1e293b;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimpleReserve 後台管理系統</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+        }
 
-    body {
-        margin: 0;
-        background: var(--bg);
-        font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
-        color: var(--text);
-    }
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            color: var(--text);
+        }
 
-    /* 頂部欄 */
-    .header-bar {
-        background: #fff;
-        padding: 1rem 2rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-    }
+        /* 頂部工具列 */
+        .header-bar {
+            background: #ffffff;
+            padding: 0.8rem 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-    .toolbar {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
 
-    input[type="number"], input[type="text"] {
-        padding: 6px 10px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        outline: none;
-    }
+        input[type="number"], input[type="text"] {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+        }
 
-    button {
-        padding: 6px 16px;
-        border-radius: 6px;
-        border: none;
-        cursor: pointer;
-        transition: 0.2s;
-        font-weight: 500;
-    }
+        button {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
 
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: #1d4ed8; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
 
-    /* 網格系統 */
-    .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 20px;
-        padding: 24px;
-    }
+        /* 梯次網格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            padding: 24px;
+        }
 
-    /* 卡片設計 */
-    .card {
-        background: var(--card-bg);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        transition: transform 0.2s, box-shadow 0.2s;
-        cursor: pointer;
-        position: relative;
-        border: 1px solid #e2e8f0;
-    }
+        /* 梯次卡片 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
 
-    .card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-    }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
 
-    .card-header {
-        background: #f1f5f9;
-        padding: 12px;
-        text-align: center;
-        border-bottom: 1px solid #e2e8f0;
-    }
+        .card-header {
+            background: #f8fafc;
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
 
-    .batch-name { font-weight: 800; font-size: 1.1rem; color: var(--primary); }
-    .batch-time { font-size: 0.9rem; color: #64748b; margin-top: 4px; }
+        .batch-name { font-weight: bold; font-size: 1rem; color: var(--primary); }
+        .batch-time { font-size: 0.85rem; color: #64748b; margin-top: 2px; }
 
-    .card-body { padding: 16px; font-size: 14px; }
-    .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
-    .info-row span { font-weight: bold; color: #000; }
+        .card-body { padding: 14px; font-size: 13px; line-height: 1.8; }
+        .info-row { display: flex; justify-content: space-between; }
+        .info-row span { font-weight: bold; font-size: 14px; }
 
-    .status-tag {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        font-size: 11px;
-        padding: 2px 8px;
-        border-radius: 10px;
-        background: var(--success);
-        color: white;
-    }
+        .status-tag {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: var(--success);
+            color: white;
+        }
 
-    /* 編輯彈窗 */
-    #editPanel {
-        display: none;
-        position: fixed;
-        right: 20px;
-        top: 80px;
-        width: 380px;
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
-        z-index: 1000;
-        border: 1px solid #e2e8f0;
-        animation: slideIn 0.3s ease-out;
-    }
+        .leader-detail {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e2e8f0;
+            color: #0369a1;
+            font-size: 12px;
+            min-height: 20px;
+        }
 
-    @keyframes slideIn {
-        from { opacity: 0; transform: translateX(30px); }
-        to { opacity: 1; transform: translateX(0); }
-    }
+        /* 彈出視窗 */
+        #editOverlay {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+        }
 
-    .panel-header {
-        background: var(--primary);
-        color: white;
-        padding: 16px;
-        border-radius: 16px 16px 0 0;
-        display: flex;
-        justify-content: space-between;
-    }
+        #editPanel {
+            position: fixed;
+            right: 20px;
+            top: 80px;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideIn 0.2s ease-out;
+        }
 
-    .panel-body { padding: 20px; }
-    .form-group { margin-bottom: 15px; }
-    .form-group label { display: block; font-size: 13px; color: #64748b; margin-bottom: 4px; }
-</style>
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .panel-header {
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-body { padding: 18px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+        
+        .remain-highlight {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--danger);
+        }
+
+        /* 隱藏元素 */
+        .hidden { display: none !important; }
+    </style>
 </head>
 <body>
 
 <div class="header-bar">
-    <div style="font-weight: bold; font-size: 1.2rem;">SimpleReserve Admin</div>
+    <div style="font-weight: 800; font-size: 1.2rem; color: var(--primary);">SimpleReserve</div>
     <div class="toolbar">
-        <span>開放梯次</span>
-        <input type="number" value="16" style="width: 60px;">
-        <button class="btn-primary">儲存設定</button>
+        <span>開放梯次設定:</span>
+        <input type="number" id="maxBatchInput" value="16" min="1" max="16" style="width: 70px;" oninput="filterBatches()">
+        <button class="btn-primary" onclick="alert('設定已儲存')">儲存</button>
     </div>
 </div>
 
 <div class="grid" id="grid"></div>
 
-<div id="editPanel">
+<div id="editOverlay" onclick="closePanel()"></div>
+<div id="editPanel" class="hidden">
     <div class="panel-header">
         <span id="panelTitle">編輯梯次</span>
-        <button onclick="closePanel()" style="background:none; color:white; font-size:20px;">×</button>
+        <button onclick="closePanel()" style="background:none; color:white; font-size:24px; padding:0;">&times;</button>
     </div>
     <div class="panel-body">
         <div class="form-group">
             <label>梯次名稱</label>
-            <input id="editName" type="text" style="width: 100%;">
+            <input id="editName" type="text" style="width: 93%;">
         </div>
         <div class="form-group">
-            <label>時間範圍</label>
+            <label>梯次時間</label>
             <div style="display: flex; align-items: center; gap: 5px;">
-                <input id="startH" style="width:50px">:<input id="startM" style="width:50px">
-                至
-                <input id="endH" style="width:50px">:<input id="endM" style="width:50px">
+                <input id="startH" style="width:45px; text-align:center;">:<input id="startM" style="width:45px; text-align:center;">
+                ～
+                <input id="endH" style="width:45px; text-align:center;">:<input id="endM" style="width:45px; text-align:center;">
             </div>
         </div>
-        <div class="form-group" style="display: flex; gap: 20px;">
+        <div class="form-group" style="display: flex; gap: 15px;">
             <div>
-                <label>可報名人數</label>
-                <input id="editCount" type="number" style="width: 80px;">
+                <label>可報名</label>
+                <input id="editCount" type="number" style="width: 70px;" oninput="updateRemainText()">
             </div>
             <div>
-                <label>已報名人數</label>
-                <input id="editUsed" type="number" style="width: 80px;">
+                <label>已報名</label>
+                <input id="editUsed" type="number" style="width: 70px;" oninput="updateRemainText()">
+            </div>
+            <div>
+                <label>可遞補</label>
+                <div id="remainText" class="remain-highlight">50</div>
             </div>
         </div>
-        <div style="background: #f1f5f9; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
-            領隊資訊：
-            <input id="leaderName" placeholder="姓名" style="width: 100%; margin-top:8px;">
-            <input id="leaderPhone" placeholder="電話" style="width: 100%; margin-top:8px;">
+        <hr style="border:0; border-top:1px solid #eee; margin:15px 0;">
+        <div class="form-group">
+            <label>領隊姓名</label>
+            <input id="leaderName" type="text" style="width: 93%;">
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <button class="btn-primary" onclick="savePanel()">確認儲存</button>
-            <button onclick="printTicket()" style="background: #64748b; color: white;">列印預約單</button>
+        <div class="form-group">
+            <label>領隊電話</label>
+            <input id="leaderPhone" type="text" style="width: 93%;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+            <button class="btn-primary" onclick="savePanel()">確定儲存</button>
+            <button onclick="printTicket()" style="background: #64748b; color: white;">列印單據</button>
         </div>
     </div>
 </div>
 
 <script>
-// 資料初始化
-const rawData = [
+const data = [
     [1,'第一梯次','08:00-08:15'], [2,'第二梯次','08:20-08:35'],
     [3,'第三梯次','08:40-08:55'], [4,'第四梯次','09:00-09:15'],
     [5,'第五梯次','09:20-09:35'], [6,'第六梯次','09:40-09:55'],
@@ -212,12 +246,12 @@ const rawData = [
 let currentCard = null;
 const grid = document.getElementById('grid');
 
-// 渲染卡片
-function renderCards() {
-    grid.innerHTML = '';
-    rawData.forEach(item => {
+// 初始化：生成所有卡片
+function init() {
+    data.forEach(item => {
         const card = document.createElement('div');
         card.className = 'card';
+        card.dataset.no = item[0]; // 儲存編號供篩選
         card.innerHTML = `
             <div class="status-tag">有空位</div>
             <div class="card-header">
@@ -225,58 +259,103 @@ function renderCards() {
                 <div class="batch-time">${item[2]}</div>
             </div>
             <div class="card-body">
-                <div class="info-row">可報名 <span>50</span></div>
-                <div class="info-row">已報名 <span class="used-count">0</span></div>
-                <div class="info-row" style="color:var(--danger)">剩餘可遞補 <span class="remain-count">50</span></div>
-                <div class="detail-info" style="font-size:12px; color:var(--primary); margin-top:8px;"></div>
+                <div class="info-row">可報名人數：<span>50</span></div>
+                <div class="info-row">已報名人數：<span style="color:#2563eb">0</span></div>
+                <div class="info-row" style="color:var(--danger); font-weight:bold;">可遞補人數：<span>50</span></div>
+                <div class="leader-detail"></div>
             </div>
         `;
-        card.onclick = () => openEdit(card, item);
+        card.onclick = () => openEdit(card);
         grid.appendChild(card);
+    });
+    filterBatches(); // 初始檢查一次屏蔽
+}
+
+// 屏蔽邏輯：根據輸入框數字顯示/隱藏
+function filterBatches() {
+    const max = parseInt(document.getElementById('maxBatchInput').value) || 0;
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        if (parseInt(card.dataset.no) > max) {
+            card.classList.add('hidden');
+        } else {
+            card.classList.remove('hidden');
+        }
     });
 }
 
-// 開啟編輯
-function openEdit(card, item) {
+// 開啟編輯面板
+function openEdit(card) {
     currentCard = card;
-    const panel = document.getElementById('editPanel');
-    panel.style.display = 'block';
-    
+    document.getElementById('editPanel').classList.remove('hidden');
+    document.getElementById('editOverlay').style.display = 'block';
+
+    // 填入資料
+    document.getElementById('panelTitle').innerText = card.querySelector('.batch-name').innerText;
     document.getElementById('editName').value = card.querySelector('.batch-name').innerText;
-    const time = card.querySelector('.batch-time').innerText.split('-');
-    document.getElementById('startH').value = time[0].split(':')[0];
-    document.getElementById('startM').value = time[0].split(':')[1];
-    document.getElementById('endH').value = time[1].split(':')[0];
-    document.getElementById('endM').value = time[1].split(':')[1];
     
-    const counts = card.querySelectorAll('.info-row span');
-    document.getElementById('editCount').value = counts[0].innerText;
-    document.getElementById('editUsed').value = counts[1].innerText;
+    const time = card.querySelector('.batch-time').innerText.split('-');
+    const start = time[0].split(':');
+    const end = time[1].split(':');
+    document.getElementById('startH').value = start[0];
+    document.getElementById('startM').value = start[1];
+    document.getElementById('endH').value = end[0];
+    document.getElementById('endM').value = end[1];
+
+    const spans = card.querySelectorAll('.info-row span');
+    document.getElementById('editCount').value = spans[0].innerText;
+    document.getElementById('editUsed').value = spans[1].innerText;
+    updateRemainText();
+
+    // 填入領隊資訊 (從卡片內的 hidden 資料或文字抓取)
+    const leaderStr = card.querySelector('.leader-detail').innerText;
+    if (leaderStr) {
+        const parts = leaderStr.replace('👤 ', '').split(' | 📞 ');
+        document.getElementById('leaderName').value = parts[0] || '';
+        document.getElementById('leaderPhone').value = parts[1] || '';
+    } else {
+        document.getElementById('leaderName').value = '';
+        document.getElementById('leaderPhone').value = '';
+    }
+}
+
+function updateRemainText() {
+    const total = parseInt(document.getElementById('editCount').value) || 0;
+    const used = parseInt(document.getElementById('editUsed').value) || 0;
+    document.getElementById('remainText').innerText = Math.max(0, total - used);
+}
+
+function closePanel() {
+    document.getElementById('editPanel').classList.add('hidden');
+    document.getElementById('editOverlay').style.display = 'none';
 }
 
 function savePanel() {
-    const name = document.getElementById('editName').value;
-    const time = `${document.getElementById('startH').value}:${document.getElementById('startM').value}-${document.getElementById('endH').value}:${document.getElementById('endM').value}`;
-    const total = parseInt(document.getElementById('editCount').value);
-    const used = parseInt(document.getElementById('editUsed').value);
-    const lName = document.getElementById('leaderName').value;
-    const lPhone = document.getElementById('leaderPhone').value;
+    if (!currentCard) return;
 
-    currentCard.querySelector('.batch-name').innerText = name;
-    currentCard.querySelector('.batch-time').innerText = time;
+    // 更新卡片文字
+    currentCard.querySelector('.batch-name').innerText = document.getElementById('editName').value;
+    const timeText = `${document.getElementById('startH').value}:${document.getElementById('startM').value}-${document.getElementById('endH').value}:${document.getElementById('endM').value}`;
+    currentCard.querySelector('.batch-time').innerText = timeText;
+
+    const total = document.getElementById('editCount').value;
+    const used = document.getElementById('editUsed').value;
+    const remain = document.getElementById('remainText').innerText;
     
     const spans = currentCard.querySelectorAll('.info-row span');
     spans[0].innerText = total;
     spans[1].innerText = used;
-    spans[2].innerText = total - used;
+    spans[2].innerText = remain;
 
-    const detail = currentCard.querySelector('.detail-info');
-    detail.innerHTML = lName ? `👤 ${lName} | 📞 ${lPhone}` : '';
+    // 更新領隊
+    const lName = document.getElementById('leaderName').value;
+    const lPhone = document.getElementById('leaderPhone').value;
+    currentCard.querySelector('.leader-detail').innerText = lName ? `👤 ${lName} | 📞 ${lPhone}` : '';
 
-    // 狀態視覺反饋
+    // 更新標籤狀態
     const tag = currentCard.querySelector('.status-tag');
-    if (used >= total) {
-        tag.innerText = '已滿';
+    if (parseInt(remain) <= 0) {
+        tag.innerText = '已額滿';
         tag.style.background = 'var(--danger)';
     } else {
         tag.innerText = '有空位';
@@ -286,17 +365,39 @@ function savePanel() {
     closePanel();
 }
 
-function closePanel() {
-    document.getElementById('editPanel').style.display = 'none';
-}
-
 function printTicket() {
-    // 這裡保留你原本的列印邏輯，但建議使用 window.print() 配合 CSS @media print
-    alert('正在產生單據並開啟列印視窗...');
-    // ... 原有 print 邏輯
+    const name = document.getElementById('leaderName').value || '________';
+    const phone = document.getElementById('leaderPhone').value || '________';
+    const used = document.getElementById('editUsed').value || '0';
+    const time = `${document.getElementById('startH').value}:${document.getElementById('startM').value}-${document.getElementById('endH').value}:${document.getElementById('endM').value}`;
+    
+    const printWin = window.open('', '', 'width=400,height=600');
+    printWin.document.write(`
+        <html>
+        <head>
+            <style>
+                body { font-family: sans-serif; width: 58mm; padding: 10px; }
+                .t { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 10px; }
+                table { width: 100%; border-collapse: collapse; }
+                td { border: 1px solid #000; padding: 5px; font-size: 14px; }
+            </style>
+        </head>
+        <body onload="window.print(); window.close();">
+            <div class="t"><h2>後慈湖預約單</h2></div>
+            <table>
+                <tr><td>時間</td><td>${time}</td></tr>
+                <tr><td>姓名</td><td>${name}</td></tr>
+                <tr><td>電話</td><td>${phone}</td></tr>
+                <tr><td>人數</td><td>${used} 人</td></tr>
+            </table>
+            <p style="font-size:10px;">* 請於梯次前15分鐘報到</p>
+        </body>
+        </html>
+    `);
+    printWin.document.close();
 }
 
-renderCards();
+init();
 </script>
 </body>
 </html>
