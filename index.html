@@ -68,4 +68,91 @@ body {
 
 .batch-time {
     font-size: 14px;
-</html
+    color: #222;
+}
+
+.info {
+    padding-left: 10px;
+    font-size: 12px;
+    color: #333;
+    line-height: 1.5;
+}
+
+.info span {
+    display: inline-block;
+    min-width: 22px;
+    font-weight: bold;
+    font-size: 14px;
+    margin-left: 4px;
+}
+
+.no {
+    position: absolute;
+    right: 2px;
+    bottom: -2px;
+    color: red;
+    font-size: 11px;
+}
+</style>
+</head>
+<body>
+<div class="titlebar"></div>
+
+<div class="toolbar">
+    開放梯次
+    <input type="text" value="16">
+    <button>儲存</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const data = [
+  [1,'第一梯次','08:00-20:15'],
+  [5,'第五梯次','09:20-09:35'],
+  [9,'第九梯次','10:40-10:55'],
+  [13,'第十三梯次','13:40-13:55'],
+
+  [2,'第二梯次','08:20-08:35'],
+  [6,'第六梯次','09:40-09:55'],
+  [10,'第十梯次','11:00-11:15'],
+  [14,'第十四梯次','14:00-14:15'],
+
+  [3,'第三梯次','08:40-08:55'],
+  [7,'第七梯次','10:00-10:15'],
+  [11,'第十一梯次','13:00-13:15'],
+  [15,'第十五梯次','14:20-14:35'],
+
+  [4,'第四梯次','09:00-09:15'],
+  [8,'第八梯次','10:20-10:35'],
+  [12,'第十二梯次','13:20-13:35'],
+  [16,'第十六梯次','14:40-14:55']
+];
+
+const grid = document.getElementById('grid');
+
+data.forEach(item => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="header">
+      <div class="batch-name">${item[1]}</div>
+      <div class="batch-time">${item[2]}</div>
+    </div>
+    <div class="info">
+      可報名人數：<span>50</span><br>
+      已報名人數：<span>0</span><br>
+      可遞補人數：<span>50</span>
+    </div>
+    <div class="no">${item[0]}</div>
+  `;
+
+  card.addEventListener('click', () => {
+    alert(item[1] + '\n時間：' + item[2]);
+  });
+
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
