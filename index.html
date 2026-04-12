@@ -24,7 +24,6 @@
             font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
             color: var(--text);
             font-size: 14px;
-            padding-bottom: 80px;
         }
 
         .header-bar {
@@ -72,12 +71,6 @@
 
         .status-tag { position: absolute; top: 10px; right: 10px; font-size: 0.7rem; padding: 4px 10px; border-radius: 50px; background: var(--success); color: white; font-weight: 800; }
         
-        .footer-info {
-            position: fixed; bottom: 0; width: 100%; background: #1e293b; color: #f1f5f9;
-            padding: 12px; font-size: 0.9rem; text-align: center; display: flex; justify-content: center; gap: 30px;
-        }
-
-        /* Edit Panel */
         #editOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; }
         #editPanel { position: fixed; right: 20px; top: 80px; width: 360px; background: white; border-radius: 20px; z-index: 1000; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
         .panel-header { background: var(--primary); color: white; padding: 15px 20px; font-weight: bold; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; }
@@ -95,13 +88,14 @@
 <body>
 
 <div class="header-bar">
-    <div class="logo">📅 後慈湖管理系統</div>
+    <div class="logo">📅SimpleReserve</div>
     <div class="toolbar">
         顯示梯次 <input type="number" id="batchCount" value="16" min="1" max="16" oninput="render()" style="width:45px; border:none; font-weight:bold; text-align:center;">
     </div>
 </div>
 
 <div class="grid" id="grid"></div>
+
 <div id="editOverlay" onclick="closePanel()"></div>
 <div id="editPanel" class="hidden">
     <div class="panel-header">
@@ -110,7 +104,7 @@
     </div>
     <div class="panel-body">
         <div class="form-group">
-            <label>梯次時間 (例如 08:00-08:15)</label>
+            <label>梯次時間</label>
             <input type="text" id="editTime">
         </div>
         <div style="display: flex; gap:10px;">
@@ -124,7 +118,6 @@
 </div>
 
 <script>
-// 預設資料
 const defaultData = [
     {id:1, name:'第一梯次', time:'08:00-08:15'}, {id:2, name:'第二梯次', time:'08:20-08:35'},
     {id:3, name:'第三梯次', time:'08:40-08:55'}, {id:4, name:'第四梯次', time:'09:00-09:15'},
@@ -140,13 +133,10 @@ let items = [];
 let activeId = null;
 
 function init() {
-    // 讀取 LocalStorage 中的存檔時間
     const savedTimes = JSON.parse(localStorage.getItem('huchihu_saved_times') || '{}');
-    
-    // 初始化時，將「存檔的時間」套用到預設梯次上，其餘人數歸零
     items = defaultData.map(d => ({
         ...d,
-        time: savedTimes[d.id] || d.time, // 有存檔用存檔，沒存檔用預設
+        time: savedTimes[d.id] || d.time,
         total: 50,
         used: 0,
         leader: '',
@@ -163,7 +153,6 @@ function render() {
     const grid = document.getElementById('grid');
     const limit = parseInt(document.getElementById('batchCount').value) || 16;
     grid.innerHTML = '';
-
     items.slice(0, limit).forEach(d => {
         const remain = d.total - d.used;
         const card = document.createElement('div');
@@ -196,7 +185,6 @@ function openEdit(id) {
     document.getElementById('editUsed').value = d.used;
     document.getElementById('editLeader').value = d.leader;
     document.getElementById('editPhone').value = d.phone;
-    
     document.getElementById('editOverlay').style.display = 'block';
     document.getElementById('editPanel').classList.remove('hidden');
     document.getElementById('editUsed').focus();
@@ -211,19 +199,16 @@ function saveAndPrint() {
     const idx = items.findIndex(i => i.id === activeId);
     const newTime = document.getElementById('editTime').value;
     
-    // 1. 更新本機運作資料
     items[idx].time = newTime;
     items[idx].total = parseInt(document.getElementById('editTotal').value) || 50;
     items[idx].used = parseInt(document.getElementById('editUsed').value) || 0;
     items[idx].leader = document.getElementById('editLeader').value;
     items[idx].phone = document.getElementById('editPhone').value;
 
-    // 2. 存檔到 localStorage (僅存時間)
     const savedTimes = JSON.parse(localStorage.getItem('huchihu_saved_times') || '{}');
     savedTimes[activeId] = newTime;
     localStorage.setItem('huchihu_saved_times', JSON.stringify(savedTimes));
 
-    // 3. 執行列印
     if(items[idx].used > 0) {
         doPrint(items[idx].leader, items[idx].phone, items[idx].used, items[idx].time);
     }
@@ -233,7 +218,11 @@ function saveAndPrint() {
 }
 
 function doPrint(name, phone, used, time) {
-    const win = window.open('', '', 'width=450,height=600');
+    const win = window.open('', '_blank', 'width=450,height=600');
+    if (!win) {
+        alert('列印視窗被攔截！請點擊網址列右側允許彈出視窗。');
+        return;
+    }
     win.document.write(`
         <html><head><style>
             body { font-family: sans-serif; width: 57mm; padding: 5px; text-align: center; }
@@ -241,8 +230,9 @@ function doPrint(name, phone, used, time) {
             table { width: 100%; border-collapse: collapse; }
             td { border: 1px solid #000; padding: 8px; font-size: 14px; text-align: left; font-weight: bold; }
             .l { width: 30%; background: #eee; text-align: center; }
+            .footer-text { font-size: 11px; text-align: left; margin-top: 15px; line-height: 1.4; border-top: 1px dashed #000; padding-top: 10px; }
         </style></head>
-        <body onload="window.print();window.close();">
+        <body>
             <div class="h"><h3>後慈湖</h3><p>現場遞補預約單</p></div>
             <table>
                 <tr><td class="l">日期</td><td>${new Date().toLocaleDateString('zh-TW')}</td></tr>
@@ -251,10 +241,15 @@ function doPrint(name, phone, used, time) {
                 <tr><td class="l">電話</td><td>${phone || ''}</td></tr>
                 <tr><td class="l">人數</td><td>共 ${used} 人</td></tr>
             </table>
-            <p style="font-size:10px; text-align:left; margin-top:10px;">
-                1. 符合優惠者，請代表收集證件 (身分證、志工卡、身障手冊等)。<br>
-                2. 導覽服務站電話：03-3889554。
-            </p>
+            
+            <div class="footer-text">
+                1. 符合優惠者請代表收集證件 (身分證、志工卡、身障手冊等)<br>
+                2. 導覽服務站：03-38895554
+            </div>
+
+            <script>
+                window.onload = function() { window.print(); setTimeout(() => window.close(), 500); }
+            <\/script>
         </body></html>
     `);
     win.document.close();
