@@ -1,386 +1,71 @@
-
-
-
-您是厲害的工程設計師， 請幫我設計一個現場遞補的程式
-
-Onsite Waitlist Replacement System Design Csharp Winforms
-
-現場遞補系統設計（Visual Studio 2022 / C# WinForms）
-目標
-建立一套現場遞補系統，當已報到人數不足、有人取消、逾時未到時，可以立即依序叫號遞補。
-
-適合：
-
-活動報名
-
-展覽、導覽、課程
-
-售票、入場管制
-
-候補名單管理
-
-一、主要功能
-1. 現場登記候補
-欄位：
-
-姓名
-
-手機末三碼
-
-人數
-
-登記時間
-
-備註
-
-按下【加入候補】後，自動排入隊伍。
-
-範例：
-
-順序	姓名	人數	時間
-1	王小明	2	14:05
-2	陳小姐	1	14:07
-3	林先生	4	14:09
-2. 遞補叫號
-當有空位時：
-
-輸入空出的人數
-
-系統自動找出最適合的候補者
-
-顯示「下一位」
-
-可按【叫號】
-
-例如空出 2 人：
-
-系統優先找 2 人
-
-若沒有，再找 1 人
-
-避免浪費空位
-
-3. 倒數保留
-被叫到後，保留 3~5 分鐘。
-
-畫面顯示：
-
-候補者姓名
-
-剩餘時間
-
-若時間到仍未報到：
-
-自動改為「逾時」
-
-系統自動叫下一位
-
-4. 狀態管理
-每位候補者狀態：
-
-等待中
-
-已叫號
-
-已報到
-
-已取消
-
-已逾時
-
-二、建議畫面
-主畫面配置
-┌────────────────────────────┐
-│ 現場遞補系統               │
-├────────────────────────────┤
-│ 姓名：[      ]             │
-│ 人數：[ 1 ]                │
-│ 備註：[        ]           │
-│ [加入候補]                 │
-├────────────────────────────┤
-│ 候補名單                   │
-│ 1 王小明 2人 等待中        │
-│ 2 陳小姐 1人 等待中        │
-│ 3 林先生 4人 等待中        │
-├────────────────────────────┤
-│ 空位人數：[2] [尋找遞補]   │
-│ 下一位：王小明             │
-│ [叫號] [報到完成] [跳過]   │
-├────────────────────────────┤
-│ 倒數：02:35                │
-└────────────────────────────┘
-三、資料表設計
-WaitList
-CREATE TABLE WaitList (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Name NVARCHAR(50),
-    PhoneLast3 NVARCHAR(3),
-    PeopleCount INT,
-    RegisterTime DATETIME,
-    Status NVARCHAR(20),
-    Note NVARCHAR(100)
-)
-Status 建議：
-
-Waiting
-
-Called
-
-CheckedIn
-
-Cancelled
-
-Timeout
-
-四、C# 類別設計
-public class WaitPerson
-{
-    public int Id { get; set; }
-    public string Name { get; set; }
-    public string PhoneLast3 { get; set; }
-    public int PeopleCount { get; set; }
-    public DateTime RegisterTime { get; set; }
-    public string Status { get; set; }
-    public string Note { get; set; }
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimpleReserve 後台梯次畫面</title>
+<style>
+body {
+    margin: 0;
+    background: #efefef;
+    font-family: "Microsoft JhengHei", sans-serif;
 }
-五、遞補演算法
-需求：空出 N 人時，找最適合的人。
 
-private WaitPerson FindNextCandidate(int emptySeats)
-{
-    // 先找剛好符合人數
-    var exact = waitList
-        .Where(x => x.Status == "Waiting" && x.PeopleCount == emptySeats)
-        .OrderBy(x => x.RegisterTime)
-        .FirstOrDefault();
-
-    if (exact != null)
-        return exact;
-
-    // 找比空位少的人數
-    return waitList
-        .Where(x => x.Status == "Waiting" && x.PeopleCount < emptySeats)
-        .OrderByDescending(x => x.PeopleCount)
-        .ThenBy(x => x.RegisterTime)
-        .FirstOrDefault();
+.titlebar {
+    height: 24px;
+    background: linear-gradient(#8cb0f0, #5e84d8);
+    border-bottom: 1px solid #5d76b8;
 }
-邏輯：
 
-優先剛好符合
-
-再找最接近的
-
-同人數時，先登記者優先
-
-六、倒數計時
-使用 WinForms Timer。
-
-private int remainSeconds = 180;
-
-private void timer1_Tick(object sender, EventArgs e)
-{
-    remainSeconds--;
-
-    lblTimer.Text = TimeSpan.FromSeconds(remainSeconds)
-        .ToString(@"mm\:ss");
-
-    if (remainSeconds <= 0)
-    {
-        timer1.Stop();
-
-        currentCandidate.Status = "Timeout";
-
-        MessageBox.Show("已逾時，自動叫下一位");
-
-        FindAndCallNext();
-    }
+.toolbar {
+    padding: 10px 8px 0;
+    font-size: 14px;
+    color: #555;
 }
-七、建議按鈕功能
-按鈕	功能
-加入候補	新增候補資料
-尋找遞補	根據空位人數找下一位
-叫號	狀態改為 Called，開始倒數
-報到完成	狀態改為 CheckedIn
-跳過	改為 Cancelled 或 Timeout
-重新整理	更新候補清單
-八、進階功能（建議之後加入）
-1. 大螢幕叫號
-顯示：
 
-目前叫到誰
-
-剩餘秒數
-
-下一位
-
-例如：
-
-目前請：王小明（2位）
-請於 3 分鐘內至櫃檯報到
-2. 自動簡訊通知
-當叫號時，自動傳簡訊：
-
-您好，現場已有空位，請於 3 分鐘內到櫃檯報到。
-可串接：
-
-中華電信簡訊 API
-
-Twilio
-
-3. 資料永久保存
-建議用：
-
-SQLite（最簡單）
-
-SQL Server
-
-SQLite 連線字串：
-
-Data Source=waitlist.db;
-九、Visual Studio 專案建議
-Solution
-│
-├─ WaitListApp
-│  ├─ frmMain.cs
-│  ├─ WaitPerson.cs
-│  ├─ WaitListService.cs
-│  ├─ SQLiteHelper.cs
-│  └─ App.config
-十、最推薦做法
-若您現在已有 SimpleCaller 或現場叫號系統，建議直接加上：
-
-候補名單 DataGridView
-
-空位人數欄位
-
-FindNextCandidate() 演算法
-
-Timer 倒數
-
-SQLite 存資料
-
-這樣最快，約 1 個畫面即可完成。
-
-後續再慢慢加：
-
-大螢幕顯示
-
-掃碼報到
-
-簡訊通知
-
-多梯次管理
-
-我已幫您設計好一套適合 Visual Studio 2022／C# WinForms 的「現場遞補系統」架構，包含：
-
-候補名單管理
-
-自動尋找最適合遞補者
-
-叫號與倒數計時
-
-狀態管理（等待、已叫號、已報到、逾時）
-
-SQLite 資料庫設計
-
-C# 類別與演算法範例
-
-建議畫面配置與按鈕功能
-
-如果您接下來要做的是您之前那套 SimpleCaller／售票系統，我建議直接把這個遞補功能加進現有專案裡，會最快完成。
-
-
-已上傳的圖像
-已上傳的圖像
-像這樣的網頁
-
-我已幫您做成接近圖片風格的 HTML 後台版面，包含：
-
-左側 4×4 梯次卡片
-
-每梯次可報名／已報名／可遞補人數
-
-上方「開放梯次」設定
-
-右側編輯視窗（梯次、時間、號碼、領隊資料）
-
-接近您截圖的紅白框與藍色視窗樣式
-
-接下來您可以直接把資料串到：
-
-Google Apps Script
-
-ASP.NET
-
-PHP
-
-SQLite / SQL Server
-
-也可以再幫您做下一步，例如：
-
-點梯次自動開右側視窗
-
-儲存資料
-
-現場遞補名單
-
-倒數計時與叫號
-
-與您之前的 SimpleReserve 後台整合
-
-
-已上傳的圖像
-
-Simple Reserve Waitlist Dashboard Html Mockup
-· html
-  [11,'第十一梯次','13:00-13:15'],
-
-    <div class="side-panel">
-      <div class="side-title">🔨 第一梯次</div>
-
-      <div class="form-row">
-        <div>梯次標題：</div>
-        <input value="第一梯次">
-      </div>
-
-      <div class="form-row">
-        <div>梯次時間：</div>
-        <div class="time-group">
-          <input value="08">
-          <input value="00">
-          <input value="20">
-          <input value="15">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div>號碼：</div>
-        <div class="number-box">0002</div>
-      </div>
-
-      <div class="form-row">
-        <div>預約人數：</div>
-        <input>
-      </div>
-
-      <div class="form-row">
-        <div>領隊姓名：</div>
-        <input>
-      </div>
-
-      <div class="form-row">
-        <div>領隊電話：</div>
-        <input>
-      </div>
-
-      <div class="button-group">
-        <button>取消</button>
-        <button>確定</button>
-      </div>
-    </div>
-  </div>
-</body>
-</html>
-
-
-
+.toolbar input {
+    width: 60px;
+    height: 22px;
+    border: 1px solid #999;
+    padding-left: 4px;
+    background: #f6f6f6;
+}
+
+.toolbar button {
+    margin-left: 8px;
+    width: 48px;
+    height: 24px;
+    font-size: 12px;
+}
+
+.grid {
+    padding: 12px 8px 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 28px;
+    row-gap: 18px;
+}
+
+.card {
+    position: relative;
+    min-height: 84px;
+}
+
+.header {
+    border: 1px solid #e6a2a2;
+    background: linear-gradient(to bottom, #df4d4d 0%, #f5f5f5 78%);
+    text-align: center;
+    padding: 2px 0 3px;
+    margin-bottom: 6px;
+}
+
+.batch-name {
+    color: #7c0000;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.batch-time {
+    font-size: 14px;
+</html
