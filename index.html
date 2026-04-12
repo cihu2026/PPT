@@ -3,139 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SimpleReserve Pro+ | 後慈湖管理系統</title>
+    <title>後慈湖參觀人數、梯次名額管理</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --bg: #f8fafc;
-            --text: #1e293b;
+            --header-gradient: linear-gradient(to bottom, #d35a5a, #8b0000);
+            --bg-color: #f0f0f0;
+            --border-color: #cc7a7a;
         }
 
         body {
             margin: 0;
-            background-color: var(--bg);
-            font-family: system-ui, -apple-system, sans-serif;
-            color: var(--text);
+            background-color: var(--bg-color);
+            font-family: "Microsoft JhengHei", sans-serif;
+            color: #333;
         }
 
-        .header-bar {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            padding: 1rem 2rem;
+        /* 頂部管理欄 */
+        .admin-bar {
+            background: #fff;
+            padding: 10px 20px;
+            border-bottom: 2px solid #ccc;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            border-bottom: 1px solid #e2e8f0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            gap: 10px;
+            font-size: 14px;
+            font-weight: bold;
         }
 
-        .logo { font-weight: 900; font-size: 1.3rem; color: var(--primary); }
+        .admin-bar input { width: 60px; padding: 3px; text-align: center; }
+        .admin-bar button { padding: 3px 15px; cursor: pointer; font-weight: bold; }
 
+        /* 梯次網格 */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
-            padding: 25px;
-            max-width: 1400px;
-            margin: 0 auto;
+            grid-template-columns: repeat(4, 1fr); /* 4欄設計 */
+            gap: 15px;
+            padding: 20px;
         }
 
         .card {
-            background: #fff;
-            border-radius: 20px;
-            padding: 24px;
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s ease;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
             cursor: pointer;
-            position: relative;
+            transition: transform 0.1s;
         }
 
-        .card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .card:hover { transform: scale(1.02); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
 
-        .batch-name { font-weight: 800; font-size: 1.15rem; margin-bottom: 8px; }
-        .time-badge { 
-            background: #eff6ff; color: var(--primary); 
-            padding: 4px 12px; border-radius: 99px; 
-            font-weight: 700; font-size: 0.9rem; display: inline-block;
+        .card-header {
+            background: var(--header-gradient);
+            color: white;
+            text-align: center;
+            padding: 8px;
         }
 
-        .info-group { margin-top: 15px; border-top: 1px solid #f1f5f9; padding-top: 15px; }
-        .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; }
-        .remain-num { font-size: 2rem; font-weight: 900; color: var(--success); text-align: right; }
+        .card-header .title { font-size: 18px; font-weight: bold; }
+        .card-header .time { font-size: 16px; margin-top: 4px; }
 
-        .card.full { opacity: 0.6; background: #f1f5f9; }
-        .card.full .remain-num { color: #94a3b8; }
+        .card-body {
+            padding: 12px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
 
-        #editOverlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); backdrop-filter: blur(4px); z-index: 1001; }
+        .info-row { display: flex; justify-content: flex-start; gap: 10px; }
+        .info-row span { font-weight: bold; }
+
+        /* 編輯面板 */
+        #editOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; }
         #editPanel {
-            position: fixed; right: 0; top: 0; bottom: 0; width: 380px;
-            background: #fff; z-index: 1002; transform: translateX(100%);
-            transition: transform 0.4s cubic-bezier(0.2, 1, 0.3, 1);
-            padding: 30px; display: flex; flex-direction: column;
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: white; width: 350px; padding: 25px; border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 101; display: none;
         }
-        #editPanel.active { transform: translateX(0); }
 
-        .input-item { margin-bottom: 20px; }
-        .input-item label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
-        input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
+        .field { margin-bottom: 15px; }
+        .field label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        .field input { width: 100%; padding: 8px; border: 1px solid #ccc; box-sizing: border-box; }
 
-        .btn-row { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: 15px; }
-        .btn { padding: 16px; border-radius: 12px; font-weight: 800; border: none; cursor: pointer; }
-        .btn-save { background: var(--primary); color: white; }
-        .btn-cancel { background: #f1f5f9; color: #64748b; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-group button { flex: 1; padding: 10px; font-weight: bold; cursor: pointer; }
+        .btn-save { background: #8b0000; color: white; border: none; }
+
+        @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 
-<div class="header-bar">
-    <div class="logo">🏞️ 後慈湖智慧管理系統</div>
-    <div style="font-size: 0.8rem; color: #64748b;">(時間設定已存檔，人數重新整理即清空)</div>
+<div class="admin-bar">
+    開放梯次 <input type="number" id="batchCountInput" value="16" min="1" max="16">
+    <button onclick="renderGrid()">確定顯示</button>
+    <span style="color: #666; margin-left: auto;">* 人數資料每次整理頁面後將歸零，僅存檔時間設定。</span>
 </div>
 
 <div class="grid" id="grid"></div>
 
-<div id="editOverlay" onclick="closePanel()"></div>
+<div id="editOverlay" onclick="closeEdit()"></div>
 <div id="editPanel">
-    <div style="font-size: 1.5rem; font-weight: 800; margin-bottom: 25px;" id="editTitle">編輯</div>
+    <h3 id="editTitle" style="margin-top:0; color:#8b0000;">編輯梯次</h3>
     
-    <div class="input-item">
-        <label>設定梯次時間</label>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <input type="time" id="startTime">
-            <span>-</span>
-            <input type="time" id="endTime">
+    <div class="field">
+        <label>梯次名稱</label>
+        <input type="text" id="editName">
+    </div>
+
+    <div class="field">
+        <label>服務時間 (例如 08:00-08:15)</label>
+        <div style="display:flex; gap:5px; align-items:center;">
+            <input type="time" id="editTimeS"> - <input type="time" id="editTimeE">
         </div>
     </div>
 
-    <div class="input-item">
-        <label>總名額</label>
-        <input type="number" id="setTotal" value="50">
+    <div class="field">
+        <label>可報名人數 (上限)</label>
+        <input type="number" id="editTotal" value="50">
     </div>
 
-    <div class="input-item">
-        <label>已報名人數 (以此計算剩餘名額)</label>
-        <input type="number" id="setUsed" value="0">
+    <div class="field">
+        <label>已遞補人數 (新增)</label>
+        <input type="number" id="editUsed" value="0">
     </div>
 
-    <div class="input-item">
-        <label>預約代表人姓名</label>
-        <input type="text" id="setLeader" placeholder="請輸入姓名">
+    <div class="field">
+        <label>預約代表人</label>
+        <input type="text" id="editLeader" placeholder="請輸入姓名">
     </div>
 
-    <div class="btn-row">
-        <button class="btn btn-cancel" onclick="closePanel()">取消</button>
-        <button class="btn btn-save" onclick="saveData()">儲存並列印 (Enter)</button>
+    <div class="btn-group">
+        <button onclick="closeEdit()">取消</button>
+        <button class="btn-save" onclick="saveAndPrint()">儲存並列印 (Enter)</button>
     </div>
 </div>
 
 <script>
-// 基礎數據 (每次開啟頁面時的人數初始值)
-const baseData = [
+// 初始基礎時間數據
+const initialBatches = [
     {id:1, name:'第一梯次', time:'08:00-08:15'}, {id:2, name:'第二梯次', time:'08:20-08:35'},
     {id:3, name:'第三梯次', time:'08:40-08:55'}, {id:4, name:'第四梯次', time:'09:00-09:15'},
     {id:5, name:'第五梯次', time:'09:20-09:35'}, {id:6, name:'第六梯次', time:'09:40-09:55'},
@@ -146,48 +151,51 @@ const baseData = [
     {id:15, name:'第十五梯次', time:'14:20-14:35'}, {id:16, name:'第十六梯次', time:'14:40-14:55'}
 ];
 
-let runtimeData = [];
+let currentBatches = [];
 let activeId = null;
 
 function init() {
-    // 讀取存檔中的「時間」，如果沒有則用預設
-    const savedTimes = JSON.parse(localStorage.getItem('huchihu_times_v1') || '{}');
+    // 讀取存檔中的時間與名稱，其餘歸零
+    const savedConfig = JSON.parse(localStorage.getItem('huchihu_config_v2') || '{}');
     
-    runtimeData = baseData.map(item => ({
-        ...item,
-        time: savedTimes[item.id] || item.time, // 優先使用存檔時間
-        total: 50, // 人數固定不存檔
-        used: 0,   // 人數固定不存檔
+    currentBatches = initialBatches.map(b => ({
+        id: b.id,
+        name: savedConfig[b.id]?.name || b.name,
+        time: savedConfig[b.id]?.time || b.time,
+        total: 50,
+        used: 0,
         leader: ''
     }));
-    
+
     renderGrid();
 
     window.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && document.getElementById('editPanel').classList.contains('active')) {
-            saveData();
+        if (e.key === 'Enter' && document.getElementById('editPanel').style.display === 'block') {
+            saveAndPrint();
         }
     });
 }
 
 function renderGrid() {
     const grid = document.getElementById('grid');
+    const limit = document.getElementById('batchCountInput').value;
     grid.innerHTML = '';
 
-    runtimeData.forEach(item => {
+    currentBatches.slice(0, limit).forEach(item => {
         const remain = item.total - item.used;
         const card = document.createElement('div');
-        card.className = `card ${remain <= 0 ? 'full' : ''}`;
+        card.className = 'card';
         card.onclick = () => openEdit(item.id);
         
         card.innerHTML = `
-            <div class="batch-name">${item.name}</div>
-            <div class="time-badge">${item.time}</div>
-            <div class="info-group">
-                <div class="info-row"><b>總容量</b><span>${item.total}</span></div>
-                <div class="info-row"><b>已登記</b><span>${item.used}</span></div>
-                <div class="remain-num">${Math.max(0, remain)}</div>
-                <div style="text-align:right; font-size:0.75rem; font-weight:700; color:#94a3b8;">剩餘名額</div>
+            <div class="card-header">
+                <div class="title">${item.name}</div>
+                <div class="time">${item.time}</div>
+            </div>
+            <div class="card-body">
+                <div class="info-row">可報名人數：<span>${item.total}</span></div>
+                <div class="info-row">已報名人數：<span>${item.used}</span></div>
+                <div class="info-row">可遞補人數：<span style="color:${remain <= 10 ? 'red' : 'inherit'}">${remain}</span></div>
             </div>
         `;
         grid.appendChild(card);
@@ -196,51 +204,49 @@ function renderGrid() {
 
 function openEdit(id) {
     activeId = id;
-    const item = runtimeData.find(d => d.id === id);
-    document.getElementById('editTitle').innerText = item.name;
-    
-    const times = item.time.split('-');
-    document.getElementById('startTime').value = times[0];
-    document.getElementById('endTime').value = times[1];
-    
-    document.getElementById('setTotal').value = item.total;
-    document.getElementById('setUsed').value = item.used;
-    document.getElementById('setLeader').value = item.leader;
+    const item = currentBatches.find(b => b.id === id);
+    document.getElementById('editName').value = item.name;
+    const [s, e] = item.time.split('-');
+    document.getElementById('editTimeS').value = s;
+    document.getElementById('editTimeE').value = e;
+    document.getElementById('editTotal').value = item.total;
+    document.getElementById('editUsed').value = ""; // 預設空白，方便輸入新增人數
+    document.getElementById('editLeader').value = "";
 
     document.getElementById('editOverlay').style.display = 'block';
-    setTimeout(() => document.getElementById('editPanel').classList.add('active'), 10);
+    document.getElementById('editPanel').style.display = 'block';
+    document.getElementById('editUsed').focus();
 }
 
-function saveData() {
-    const idx = runtimeData.findIndex(d => d.id === activeId);
-    const item = runtimeData[idx];
+function closeEdit() {
+    document.getElementById('editOverlay').style.display = 'none';
+    document.getElementById('editPanel').style.display = 'none';
+}
+
+function saveAndPrint() {
+    const idx = currentBatches.findIndex(b => b.id === activeId);
+    const item = currentBatches[idx];
     
-    const newUsed = parseInt(document.getElementById('setUsed').value) || 0;
-    const addedCount = newUsed - item.used; // 本次增加的人數
+    const addedCount = parseInt(document.getElementById('editUsed').value) || 0;
+    
+    // 儲存設定 (時間與名稱) 到執行數據與 LocalStorage
+    item.name = document.getElementById('editName').value;
+    item.time = `${document.getElementById('editTimeS').value}-${document.getElementById('editTimeE').value}`;
+    item.total = parseInt(document.getElementById('editTotal').value);
+    item.used += addedCount;
+    item.leader = document.getElementById('editLeader').value;
 
-    // 更新執行時數據
-    item.time = `${document.getElementById('startTime').value}-${document.getElementById('endTime').value}`;
-    item.total = parseInt(document.getElementById('setTotal').value) || 0;
-    item.used = newUsed;
-    item.leader = document.getElementById('setLeader').value;
+    const savedConfig = JSON.parse(localStorage.getItem('huchihu_config_v2') || '{}');
+    savedConfig[item.id] = { name: item.name, time: item.time };
+    localStorage.setItem('huchihu_config_v2', JSON.stringify(savedConfig));
 
-    // --- 僅將「時間」存入 LocalStorage ---
-    const savedTimes = JSON.parse(localStorage.getItem('huchihu_times_v1') || '{}');
-    savedTimes[item.id] = item.time;
-    localStorage.setItem('huchihu_times_v1', JSON.stringify(savedTimes));
-
-    // 如果人數有增加，執行列印
+    // 列印
     if (addedCount > 0) {
         doPrint(item.leader, addedCount, item.time);
     }
 
     renderGrid();
-    closePanel();
-}
-
-function closePanel() {
-    document.getElementById('editPanel').classList.remove('active');
-    setTimeout(() => { document.getElementById('editOverlay').style.display = 'none'; }, 300);
+    closeEdit();
 }
 
 function doPrint(name, count, time) {
@@ -249,7 +255,7 @@ function doPrint(name, count, time) {
     win.document.write(`
         <html><head><style>
             body { font-family: sans-serif; width: 57mm; padding: 2mm; text-align: center; margin: 0; }
-            .serial { font-size: 30px; font-weight: 900; border: 2px solid #000; display: inline-block; padding: 5px 15px; margin: 10px 0; }
+            .serial { font-size: 32px; font-weight: 900; border: 2px solid #000; display: inline-block; padding: 5px 15px; margin: 10px 0; }
             .title { font-size: 18px; font-weight: bold; border-bottom: 2px solid #000; padding-bottom: 5px; }
             table { width: 100%; border-collapse: collapse; margin-top: 10px; }
             td { border: 1px solid #000; padding: 6px 4px; font-size: 14px; text-align: left; font-weight: bold; }
@@ -266,8 +272,7 @@ function doPrint(name, count, time) {
                 <tr><td class="label">人數</td><td>共 ${count} 人</td></tr>
             </table>
             <div class="footer">
-                1. 如有符合入園相關優惠者,一人代表收集證件
-                   (身分證、志工榮譽卡、身心障礙手冊等) 。<br>
+                1. 如有符合入園相關優惠者,一人代表收集證件 (身分證、志工榮譽卡、身心障礙手冊等) 。<br>
                 2. 導覽服務站電話：03-3889554。
             </div>
         </body></html>
